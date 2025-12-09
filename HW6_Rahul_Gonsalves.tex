@@ -1,0 +1,280 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{float}
+
+\title{CSCE 421: Machine Learning\\Homework \#6}
+\author{Rahul Gonsalves}
+\date{December 8, 2025}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem 1: SVD Properties (20 points)}
+
+Let $A = U\Sigma V^T$ be the SVD of $A$, where $A \in \mathbb{R}^{m \times n}$, $U \in \mathbb{R}^{m \times m}$ and $V \in \mathbb{R}^{n \times n}$ are orthogonal matrices, $\Sigma = \text{diag}(\sigma_1, \ldots, \sigma_r, 0, \ldots, 0)$, and $r = \text{rank}(A)$.
+
+\subsection{Part (a): Eigenvectors of $AA^T$}
+
+\textbf{Claim:} The first $r$ columns of $U$ are eigenvectors of $AA^T$ corresponding to nonzero eigenvalues.
+
+\begin{proof}
+We start with the SVD decomposition $A = U\Sigma V^T$. Then:
+\begin{align*}
+AA^T &= (U\Sigma V^T)(U\Sigma V^T)^T \\
+&= U\Sigma V^T V\Sigma^T U^T \\
+&= U\Sigma \Sigma^T U^T \quad \text{(since $V^TV = I$)} \\
+&= U\Sigma^2 U^T
+\end{align*}
+
+where $\Sigma^2 = \text{diag}(\sigma_1^2, \ldots, \sigma_r^2, 0, \ldots, 0)$.
+
+Now, let $u_i$ denote the $i$-th column of $U$. For $i \leq r$:
+\begin{align*}
+AA^T u_i &= U\Sigma^2 U^T u_i \\
+&= U\Sigma^2 e_i \quad \text{(since $U^T u_i = e_i$, where $e_i$ is the $i$-th standard basis vector)} \\
+&= U \cdot \sigma_i^2 e_i \\
+&= \sigma_i^2 u_i
+\end{align*}
+
+This shows that $u_i$ is an eigenvector of $AA^T$ with eigenvalue $\lambda_i = \sigma_i^2 > 0$ for $i = 1, \ldots, r$.
+\end{proof}
+
+\subsection{Part (b): Eigenvectors of $A^TA$}
+
+\textbf{Claim:} The first $r$ columns of $V$ are eigenvectors of $A^TA$ corresponding to nonzero eigenvalues.
+
+\begin{proof}
+Starting from $A = U\Sigma V^T$:
+\begin{align*}
+A^TA &= (U\Sigma V^T)^T(U\Sigma V^T) \\
+&= V\Sigma^T U^T U\Sigma V^T \\
+&= V\Sigma^T \Sigma V^T \quad \text{(since $U^TU = I$)} \\
+&= V\Sigma^2 V^T
+\end{align*}
+
+Let $v_i$ denote the $i$-th column of $V$. For $i \leq r$:
+\begin{align*}
+A^TA v_i &= V\Sigma^2 V^T v_i \\
+&= V\Sigma^2 e_i \quad \text{(since $V^T v_i = e_i$)} \\
+&= V \cdot \sigma_i^2 e_i \\
+&= \sigma_i^2 v_i
+\end{align*}
+
+This shows that $v_i$ is an eigenvector of $A^TA$ with eigenvalue $\lambda_i = \sigma_i^2 > 0$ for $i = 1, \ldots, r$.
+\end{proof}
+
+\section{Problem 2: SVD of Symmetric Matrix (20 points)}
+
+Given a symmetric matrix $A \in \mathbb{R}^{3 \times 3}$ with eigen-decomposition:
+\[
+A = \begin{bmatrix}
+u_{11} & u_{12} & u_{13} \\
+u_{21} & u_{22} & u_{23} \\
+u_{31} & u_{32} & u_{33}
+\end{bmatrix}
+\begin{bmatrix}
+3 & 0 & 0 \\
+0 & -2 & 0 \\
+0 & 0 & 1
+\end{bmatrix}
+\begin{bmatrix}
+u_{11} & u_{21} & u_{31} \\
+u_{12} & u_{22} & u_{32} \\
+u_{13} & u_{23} & u_{33}
+\end{bmatrix}
+\]
+
+Let $U = [u_1 \; u_2 \; u_3]$ where $u_i$ is the $i$-th column. We can write this as:
+\[
+A = U \Lambda U^T = 3u_1u_1^T - 2u_2u_2^T + 1u_3u_3^T
+\]
+
+\textbf{Solution:} For a symmetric matrix, the singular values are the absolute values of the eigenvalues, and the left and right singular vectors are the same (up to sign).
+
+The eigenvalues are: $\lambda_1 = 3$, $\lambda_2 = -2$, $\lambda_3 = 1$.
+
+The singular values are: $\sigma_1 = |\lambda_1| = 3$, $\sigma_2 = |\lambda_2| = 2$, $\sigma_3 = |\lambda_3| = 1$.
+
+Ordering by decreasing singular values: $\sigma_1 = 3 > \sigma_2 = 2 > \sigma_3 = 1$.
+
+The SVD of $A$ is:
+\[
+A = \tilde{U}\Sigma \tilde{V}^T
+\]
+
+where:
+\[
+\tilde{U} = \begin{bmatrix}
+u_{11} & -u_{12} & u_{13} \\
+u_{21} & -u_{22} & u_{23} \\
+u_{31} & -u_{32} & u_{33}
+\end{bmatrix}, \quad
+\Sigma = \begin{bmatrix}
+3 & 0 & 0 \\
+0 & 2 & 0 \\
+0 & 0 & 1
+\end{bmatrix}, \quad
+\tilde{V}^T = \begin{bmatrix}
+u_{11} & u_{21} & u_{31} \\
+-u_{12} & -u_{22} & -u_{32} \\
+u_{13} & u_{23} & u_{33}
+\end{bmatrix}
+\]
+
+The sign flip for the second column (eigenvector corresponding to $\lambda_2 = -2$) ensures that $A = \tilde{U}\Sigma\tilde{V}^T$ with all positive singular values.
+
+\section{Problem 3: Principal Component Analysis (60 points)}
+
+\subsection{Implementation Details}
+
+I implemented PCA on the USPS handwritten digit dataset containing 3000 images of size $16 \times 16$ (256 features per image).
+
+\subsubsection{Part (a): PCA Implementation}
+
+The \texttt{\_do\_pca()} method performs the following steps:
+
+\begin{enumerate}
+    \item \textbf{Center the data:} Compute the mean $\mu$ of each feature and subtract it from the data matrix: $X_{\text{centered}} = X - \mu$
+    
+    \item \textbf{Compute SVD:} Decompose the centered data: $X_{\text{centered}} = U\Sigma V^T$
+    
+    \item \textbf{Extract principal components:} The first $p$ columns of $V$ form the principal components matrix $U_p \in \mathbb{R}^{256 \times p}$
+    
+    \item \textbf{Project data:} Compute the reduced representation: $X_p = X_{\text{centered}} \cdot U_p \in \mathbb{R}^{3000 \times p}$
+\end{enumerate}
+
+\subsubsection{Part (b): Reconstruction Implementation}
+
+The \texttt{reconstruction()} method reconstructs the original data from the reduced representation:
+\[
+X_{\text{reconstructed}} = X_p \cdot U_p^T + \mu
+\]
+
+\subsubsection{Part (c): Reconstruction Error}
+
+The \texttt{reconstruct\_error()} function computes the squared Frobenius norm:
+\[
+\text{Error} = \|A - B\|_F^2 = \sum_{i,j} (A_{ij} - B_{ij})^2
+\]
+
+\subsection{Part (d): Results and Analysis}
+
+\subsubsection{Quantitative Results}
+
+The reconstruction errors for different numbers of principal components are shown in Table~\ref{tab:errors}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}cc@{}}
+\toprule
+Number of Components ($p$) & Reconstruction Error \\ \midrule
+10 & 155,351.47 \\
+50 & 41,024.86 \\
+100 & 14,285.81 \\
+200 & 1,371.41 \\ \bottomrule
+\end{tabular}
+\caption{Reconstruction errors for different numbers of principal components}
+\label{tab:errors}
+\end{table}
+
+\subsubsection{Observations}
+
+\begin{enumerate}
+    \item \textbf{Error Reduction:} The reconstruction error decreases significantly as the number of principal components increases. This demonstrates that PCA effectively captures the variance in the data using the most important directions.
+    
+    \item \textbf{Dimensionality Reduction:} With just 10 components (a 96\% reduction from 256 features), we achieve reasonable reconstruction with an error of $\sim$155,351. This shows that handwritten digits lie in a much lower-dimensional manifold than the full 256-dimensional pixel space.
+    
+    \item \textbf{Diminishing Returns:} The error reduction follows a pattern of diminishing returns:
+    \begin{itemize}
+        \item From $p=10$ to $p=50$: 73.6\% error reduction
+        \item From $p=50$ to $p=100$: 65.2\% error reduction
+        \item From $p=100$ to $p=200$: 90.4\% error reduction
+    \end{itemize}
+    
+    \item \textbf{Information Preservation:} With 200 components (78\% of original dimensions), the reconstruction error is very small (1,371), indicating that most of the information is preserved while still achieving significant compression.
+    
+    \item \textbf{Visual Quality:} From the reconstructed images (Figures~\ref{fig:img1} and~\ref{fig:img2}), we observe:
+    \begin{itemize}
+        \item With $p=10$: Basic digit structure is visible but blurry
+        \item With $p=50$: Digits become clearer with more details
+        \item With $p=100$: Very good reconstruction quality
+        \item With $p=200$: Near-perfect reconstruction, almost indistinguishable from original
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Reconstructed Images}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Reconstructed images1 with 10 component.png}
+    \caption*{$p=10$ components}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Reconstructed images1 with 50 component.png}
+    \caption*{$p=50$ components}
+\end{minipage}
+
+\vspace{0.5cm}
+
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Reconstructed images1 with 100 component.png}
+    \caption*{$p=100$ components}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Reconstructed images1 with 200 component.png}
+    \caption*{$p=200$ components}
+\end{minipage}
+\caption{Reconstructed Image 1 with different numbers of principal components}
+\label{fig:img1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Reconstructed images2 with 10 component.png}
+    \caption*{$p=10$ components}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Reconstructed images2 with 50 component.png}
+    \caption*{$p=50$ components}
+\end{minipage}
+
+\vspace{0.5cm}
+
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Reconstructed images2 with 100 component.png}
+    \caption*{$p=100$ components}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{Reconstructed images2 with 200 component.png}
+    \caption*{$p=200$ components}
+\end{minipage}
+\caption{Reconstructed Image 2 with different numbers of principal components}
+\label{fig:img2}
+\end{figure}
+
+\subsection{Conclusion}
+
+PCA successfully reduces the dimensionality of handwritten digit images while preserving the essential information needed for reconstruction. The trade-off between compression and reconstruction quality can be adjusted by choosing an appropriate number of principal components based on the application requirements. For this dataset, 50-100 components provide a good balance between dimensionality reduction and reconstruction quality.
+
+\end{document}
